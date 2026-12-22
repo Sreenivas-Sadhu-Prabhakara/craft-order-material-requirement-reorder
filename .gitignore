@@ -1,0 +1,11 @@
+# the built binary
+/craft-order-material-requirement-reorder
+/craft-order-material-requirement-reorder.exe
+
+# the user's own orders and stock, never commit them
+*-data.json
+*-data.json.tmp-*
+purchase-list-*.csv
+
+.tmp/
+.DS_Store

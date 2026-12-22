@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Craft Order Material-Requirement &amp; Reorder Planner · Open MSME</title>
+<meta name="description" content="Works out the total yarn, beads, clay, wood or dye that a set of craft orders needs, takes off the stock on hand, and lists what to buy and by when. Free, offline, runs on your own computer.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Craft Material Planner <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">Craft and handmade · India and the Philippines</p>
+    <h1>Know what to buy before work starts</h1>
+    <p class="lede">Enter what each design uses and how many pieces are ordered. The planner adds up the materials, takes off what is on your shelf, and lists what is missing and the last day to order it.</p>
+  </section>
+
+  <div class="prose">
+    <h2>What it does</h2>
+    <p>You keep three lists: your materials with the stock on hand, your designs with the materials each one uses, and your open orders. From these it makes one purchase list across all orders. Each row shows the quantity to buy, the day to order by, and how the figure was reached.</p>
+    <p>All orders share one shelf. The order whose work starts first gets the stock first, so the same yarn is never counted for two orders.</p>
+
+    <h2>Worked example</h2>
+    <p>This example is made up. Use your own figures, not these. The day is 22 December 2026.</p>
+    <div class="tablewrap" tabindex="0">
+      <table class="breakdown">
+        <thead><tr><th>Material</th><th class="num">On the shelf</th><th class="num">Lead time</th><th class="num">Table runner uses</th><th class="num">Cushion uses</th></tr></thead>
+        <tbody>
+          <tr><td>Cotton yarn</td><td class="num">4 kg</td><td class="num">10 days</td><td class="num">320 g + 10%</td><td class="num">450 g + 10%</td></tr>
+          <tr><td>Wood beads</td><td class="num">500</td><td class="num">5 days</td><td class="num">24 + 5%</td><td class="num">none</td></tr>
+          <tr><td>Indigo dye</td><td class="num">200 g</td><td class="num">28 days</td><td class="num">6 g</td><td class="num">9 g</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Order A is 40 runners and 20 cushions, with work starting on 15 January 2027. Order B is 30 cushions, starting on 1 February 2027.</p>
+    <ul>
+      <li><strong>Yarn:</strong> 40 × 0.352 kg + 20 × 0.495 kg + 30 × 0.495 kg = 38.83 kg. Less 4 kg, <strong>buy 34.83 kg</strong>. Order by 5 January.</li>
+      <li><strong>Beads:</strong> 40 × 24 × 1.05 = 1,008. Less 500, <strong>buy 508</strong>. Order by 10 January.</li>
+      <li><strong>Dye:</strong> 40 × 6 g + 50 × 9 g = 690 g. Less 200 g, <strong>buy 490 g</strong>. It had to be ordered by 18 December, so the planner flags it: ordered today it arrives on 19 January, 4 days after work starts.</li>
+    </ul>
+
+    <h2>What it warns you about</h2>
+    <ul>
+      <li>A material that cannot arrive before work starts, and which order that hits.</li>
+      <li>A material with no lead time. It gets no order-by date and goes to the top of the list.</li>
+      <li>A material whose stock nobody has counted. That is not treated as a count of zero.</li>
+      <li>A delivery you are waiting for that is overdue, or due after the work that needs it.</li>
+    </ul>
+
+    <h2>What it does not do</h2>
+    <ul>
+      <li>It cannot see a material you left out of a design, or a stock count that is out of date.</li>
+      <li>It does not know pack sizes, minimum orders or prices. Round up to the cone, hank or packet your supplier sells.</li>
+      <li>Lead times are calendar days. It does not know holidays, festivals or transport strikes.</li>
+      <li>It does not take material off the shelf as you work. You count again and type the new figure.</li>
+      <li>It works for one computer. Two computers do not share data.</li>
+    </ul>
+
+    <h2>Install and run</h2>
+    <p>You need Go 1.25 or later to build it. It uses nothing else.</p>
+<pre tabindex="0"><code>git clone https://github.com/sreenivas-sadhu-prabhakara/craft-order-material-requirement-reorder
+cd craft-order-material-requirement-reorder
+go build .
+./craft-order-material-requirement-reorder</code></pre>
+    <p>Then open <code>http://127.0.0.1:8080</code> in a browser on the same computer. Your data stays in one file there, and nothing is sent anywhere.</p>
+
+    <h2>Related tools</h2>
+    <ul>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/living-wage-craft-pricing-calculator/">Living-Wage Craft Pricing Calculator</a>, to price a piece.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/wholesale-linesheet-generator/">Wholesale Linesheet Generator</a>, to show designs to buyers.</li>
+      <li><a href="https://sreenivas-sadhu-prabhakara.github.io/artisan-payment-wage-ledger/">Artisan Payment &amp; Wage Ledger</a>, to record what makers are paid.</li>
+    </ul>
+    <p>Source code and the full scope are in the <a href="https://github.com/sreenivas-sadhu-prabhakara/craft-order-material-requirement-reorder">repository</a>.</p>
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Craft Order Material Planner · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Craft Material Planner <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <h1 class="apptitle">What to buy for your craft orders, and by when</h1>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="plan" aria-pressed="true">Purchase list</button>
+    <button type="button" data-tab="orders" aria-pressed="false">Orders</button>
+    <button type="button" data-tab="designs" aria-pressed="false">Designs</button>
+    <button type="button" data-tab="materials" aria-pressed="false">Materials and stock</button>
+  </nav>
+
+  <section class="card panel" id="panel-plan">
+    <h2>Purchase list</h2>
+    <p class="headline" id="headline"></p>
+    <p class="hint" id="plan-scope"></p>
+    <ol class="steps" id="plan-start" hidden>
+      <li><strong>Materials and stock.</strong> List what you buy in, how much is on the shelf, and how many days each supplier takes.</li>
+      <li><strong>Designs.</strong> For each design, list the materials it uses.</li>
+      <li><strong>Orders.</strong> Enter how many pieces of each design an order needs and the day work starts.</li>
+    </ol>
+    <div class="btnrow" id="plan-actions">
+      <button class="btn primary" type="button" id="print">Print the list</button>
+      <a class="btn ghost" href="api/purchase-list.csv">Download for a spreadsheet</a>
+    </div>
+    <ul class="rows" id="buy"></ul>
+    <div id="covered-box" hidden>
+      <h3 class="sub">Nothing to buy for these</h3>
+      <p class="hint">There is enough on the shelf or on its way, going by the figures you typed in. A warning under a material means a delivery may come too late.</p>
+      <ul class="rows" id="covered"></ul>
+    </div>
+    <div class="note" id="plan-notes">
+      <strong>Before you buy</strong>
+      <ul>
+        <li>The list is only as good as the last stock count. The count date is on every row.</li>
+        <li>Quantities are what the work needs. If the supplier sells by the cone, hank or packet, round up.</li>
+        <li>Lead times are calendar days. Add days for the supplier's holidays and festivals.</li>
+        <li>Once you have bought something, enter it under "Already ordered" for that material. Until you do, this list asks for it again.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="card panel" id="panel-orders" hidden>
+    <h2>Orders</h2>
+    <p class="hint">All orders here are planned together against one shelf. The order whose work starts first gets the stock first. Delete an order when it is finished.</p>
+    <ul class="rows" id="orders"></ul>
+    <form id="order-form" autocomplete="off" novalidate>
+      <h3 class="sub" data-title>Add an order</h3>
+      <div class="row2">
+        <div class="field"><label for="o-name">Order name</label><input type="text" id="o-name" placeholder="Buyer and month"></div>
+        <div class="field"><label for="o-start">Day work starts</label><input type="date" id="o-start"></div>
+      </div>
+      <p class="hint">Use the day work starts, when the materials must be in your hands. Do not use the day the buyer expects delivery.</p>
+      <div class="lines" id="o-lines"></div>
+      <p class="hint">Count only pieces whose material is still on the shelf. If material for 10 of 50 pieces is already cut or given out, enter 40.</p>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" data-add>Add another design</button>
+        <button class="btn primary" type="submit">Save order</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card panel" id="panel-designs" hidden>
+    <h2>Designs</h2>
+    <p class="hint">Each design has a list of the materials it uses. A material you leave out here will be missing from every purchase list.</p>
+    <ul class="rows" id="designs"></ul>
+    <form id="design-form" autocomplete="off" novalidate>
+      <h3 class="sub" data-title>Add a design</h3>
+      <div class="row2">
+        <div class="field"><label for="d-name">Design name</label><input type="text" id="d-name" placeholder="Name and size"></div>
+        <div class="field"><label for="d-makes">The quantities below make how many pieces?</label><input type="text" inputmode="numeric" id="d-makes" value="1"></div>
+      </div>
+      <div class="lines" id="d-lines"></div>
+      <p class="hint">Extra for waste is added on top: 10% turns 100 g into 110 g. Type 0 if the quantity already includes what is lost in cutting, dyeing or breakage.</p>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" data-add>Add another material</button>
+        <button class="btn primary" type="submit">Save design</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card panel" id="panel-materials" hidden>
+    <h2>Materials and stock</h2>
+    <p class="hint">Give each colour, count or size its own name, and list each one once. The same yarn under two names is planned as two yarns.</p>
+    <ul class="rows" id="materials"></ul>
+    <form id="material-form" autocomplete="off" novalidate>
+      <h3 class="sub" data-title>Add a material</h3>
+      <div class="row2">
+        <div class="field"><label for="m-name">Material</label><input type="text" id="m-name" placeholder="Type, colour and size"></div>
+        <div class="field"><label for="m-unit">Counted in</label><select id="m-unit"></select></div>
+      </div>
+      <p class="hint">The unit cannot change later. Designs can still use another unit of the same sort, such as grams for a yarn counted in kg.</p>
+      <div class="row2">
+        <div class="field"><label for="m-stock">On the shelf now <span data-unit></span></label><input type="text" inputmode="decimal" id="m-stock"></div>
+        <div class="field"><label for="m-counted">Counted on</label><input type="date" id="m-counted"></div>
+      </div>
+      <p class="hint">Leave this empty if nobody has counted. Type 0 if you looked and there is none.</p>
+      <div class="row2">
+        <div class="field"><label for="m-onorder">Already ordered, not yet here <span data-unit></span></label><input type="text" inputmode="decimal" id="m-onorder"></div>
+        <div class="field"><label for="m-expected">Delivery expected on</label><input type="date" id="m-expected"></div>
+      </div>
+      <p class="hint">When it arrives, add it to the shelf figure and empty these two boxes. If several deliveries are coming, enter the total and the last date.</p>
+      <div class="field"><label for="m-lead">Supplier's lead time, in days from ordering to arrival</label><input type="text" inputmode="numeric" id="m-lead"></div>
+      <div class="btnrow">
+        <button class="btn primary" type="submit">Save material</button>
+        <button class="btn ghost" type="reset">Clear</button>
+      </div>
+    </form>
+    <h3 class="sub">Where this is kept</h3>
+    <p class="hint">In one file on this computer. Copy it to back it up. Anyone who can open this file can read your orders.</p>
+    <pre tabindex="0" id="data-file"></pre>
+  </section>
+</main>
+
+<p class="flash" id="flash" role="status" aria-live="polite"></p>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>No accounts. Nothing is sent anywhere.</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

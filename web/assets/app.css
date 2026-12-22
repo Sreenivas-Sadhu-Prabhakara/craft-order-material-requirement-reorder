@@ -1,0 +1,67 @@
+/* What the shared kit does not carry: list rows, form lines, flags, print. */
+[hidden] { display: none !important; }
+.apptitle { font-size: 1.45rem; line-height: 1.2; margin: 26px 0 0; }
+.tabs { margin: 16px 0; }
+.panel h3.sub { margin: 26px 0 8px; font-size: 1rem; }
+.panel .hint { font-size: .85rem; color: var(--ink-3); max-width: 72ch; margin: 0 0 12px; }
+input[type=date] { width: 100%; font: inherit; font-size: .95rem; padding: 10px 13px; border-radius: 9px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink); }
+.field input, .field select { min-height: 46px; }
+/* The shared kit removes the select arrow, which leaves it looking like a text box. */
+select { padding-right: 32px; background-repeat: no-repeat; background-size: 6px 6px; background-position: right 18px center, right 12px center;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(-45deg, transparent 50%, var(--ink-3) 50%); }
+.row2 { align-items: end; }
+@media (max-width: 560px) { .row2 { grid-template-columns: 1fr; gap: 0; } }
+
+.headline { margin: 0 0 8px; padding: 12px 14px; border-radius: 8px; font-weight: 600;
+  border: 1px solid var(--line-2); background: var(--surface); }
+.headline[data-level=bad] { border-color: var(--bad); color: var(--bad); }
+.headline[data-level=warn] { border-color: var(--warn); }
+.headline[data-level=ok] { border-color: var(--ok); }
+
+.rows { list-style: none; margin: 14px 0 0; padding: 0; }
+.rows > li { padding: 14px 0; border-top: 1px solid var(--line); break-inside: avoid; }
+.rows .main { display: grid; grid-template-columns: 1.6fr 1fr 1.2fr; gap: 4px 16px; align-items: start; }
+.rows .main.two { grid-template-columns: 1fr auto; }
+@media (max-width: 560px) { .rows .main { grid-template-columns: 1fr 1fr; } .rows .main:not(.two) > :first-child { grid-column: 1 / -1; } }
+.rows .name { font-weight: 700; overflow-wrap: anywhere; }
+.rows .k { display: block; font-size: .78rem; color: var(--ink-3); }
+.rows .v { font-weight: 700; font-variant-numeric: tabular-nums; }
+.rows .buy .v { font-size: 1.25rem; color: var(--tool-text); }
+.rows .work { font-size: .85rem; color: var(--ink-2); margin: 6px 0 0; }
+.rows details { font-size: .85rem; margin-top: 6px; }
+.rows summary { cursor: pointer; color: var(--ink-2); padding: 4px 0; }
+.rowflags { list-style: none; margin: 8px 0 0; padding: 0; font-size: .88rem; }
+.rowflags li { color: var(--ink); padding-left: 20px; position: relative; margin: 3px 0; }
+.rowflags li::before { content: "!"; position: absolute; left: 0; font-weight: 800; color: var(--warn); }
+.rowflags li.late, .rowflags li.chase, .rowflags li.late::before, .rowflags li.chase::before { color: var(--bad); }
+.tablewrap { overflow-x: auto; }
+.small { font: inherit; font-size: .82rem; cursor: pointer; padding: 7px 11px; border-radius: 7px;
+  border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-2); }
+.small:hover { color: var(--ink); border-color: var(--ink-3); }
+.rows details + .acts { margin-top: 6px; }
+.acts { display: flex; gap: 6px; flex-wrap: wrap; }
+
+.line { display: grid; gap: 0 10px; align-items: end; border-top: 1px solid var(--line); padding-top: 12px; }
+#d-lines .line { grid-template-columns: 2fr 1fr 1fr 1fr auto; }
+#o-lines .line { grid-template-columns: 2fr 1fr auto; }
+.line .small { margin-bottom: 14px; min-height: 46px; }
+@media (max-width: 700px) {
+  #d-lines .line { grid-template-columns: 1fr 1fr; } #o-lines .line { grid-template-columns: 1fr auto; }
+  .line > :first-child { grid-column: 1 / -1; }
+}
+.note ul { margin: 6px 0 0; padding-left: 20px; }
+
+/* Fixed to the bottom: on a phone the Save button is far below the top of the page. */
+.flash { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 30; margin: 0;
+  width: max-content; max-width: min(92vw, 620px); padding: 11px 16px; border-radius: 9px; font-size: .92rem;
+  background: var(--surface); border: 2px solid var(--ok); color: var(--ink); box-shadow: var(--shadow); }
+.flash:empty { display: none; }
+.flash[data-level=bad] { border-color: var(--bad); }
+
+/* Paper is white whatever the screen theme is. */
+@media print {
+  :root, :root:not([data-theme="light"]), :root[data-theme="dark"] { --bg: #fff; --surface: #fff; --surface-2: #fff; --ink: #000;
+    --ink-2: #222; --ink-3: #444; --line: #bbb; --line-2: #999; --bad: #000; --warn: #000; --ok: #000; --tool-text: #000; }
+  .tabs, .flash, .rows .acts, .rows details { display: none; }
+}
