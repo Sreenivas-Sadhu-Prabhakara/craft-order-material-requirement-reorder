@@ -198,11 +198,18 @@
     };
   }
 
-  const holdMaterial = wire("materials", "material", () => { $("m-unit").disabled = false; setUnitLabels(); }, () => ({
-    name: $("m-name").value, unit: $("m-unit").value, stock: $("m-stock").value.trim(), countedOn: $("m-counted").value,
-    onOrder: $("m-onorder").value.trim(), expectedOn: $("m-expected").value,
-    leadDays: $("m-lead").value.trim() === "" ? null : whole($("m-lead").value.trim(), "Lead time"),
-  }));
+  const holdMaterial = wire("materials", "material", () => { $("m-unit").disabled = false; setUnitLabels(); }, () => {
+    const was = byId(book.materials, Number($("material-form").dataset.id)), stock = $("m-stock").value.trim(), onOrder = $("m-onorder").value.trim();
+    // A recount that already holds the delivery, with the delivery left listed, counts it twice and buys too little.
+    if (was && stock !== was.stock && onOrder && onOrder === was.onOrder && !confirm(`You changed the shelf count, and ${onOrder} ${was.unit} is still listed as already ordered (expected ${was.expectedOn ? day(was.expectedOn) : "no date"}). If that delivery is on the shelf now, it would be counted twice: empty "Already ordered" first. Save as it is?`)) {
+      throw new Error("Nothing was saved.");
+    }
+    return {
+      name: $("m-name").value, unit: $("m-unit").value, stock, countedOn: $("m-counted").value,
+      onOrder, expectedOn: $("m-expected").value,
+      leadDays: $("m-lead").value.trim() === "" ? null : whole($("m-lead").value.trim(), "Lead time"),
+    };
+  });
   function editMaterial(m) {
     holdMaterial(m, () => {
       $("m-name").value = m.name; $("m-unit").value = m.unit; $("m-unit").disabled = true;

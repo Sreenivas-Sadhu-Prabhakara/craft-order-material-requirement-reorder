@@ -35,7 +35,7 @@ The planning rules are this tool's own:
 | Rounding | Once, on the total, always up: to a whole piece, or to 0.001 of any other unit |
 | Order by | the day work starts on the first order that runs short − lead time in calendar days |
 | Names | Two materials, designs or orders whose names differ only in case, spaces or punctuation ("4mm beads" and "4 mm Beads") are refused as the same one, so one material's demand is never split in two. |
-| Already ordered | Always taken off the quantity to buy, so nothing is bought twice. If it is overdue, or comes after work starts on an order that needs it, the row is flagged. |
+| Already ordered | Always taken off the quantity to buy, so nothing is bought twice. If it is overdue, or comes after work starts on an order that needs it, the row is flagged. Changing the shelf count while a delivery is still listed asks first, so a delivery already on the shelf is not counted twice. |
 
 Quantities are exact fractions throughout. There is no floating-point arithmetic.
 
