@@ -70,8 +70,8 @@
     const buying = r.buy !== "0";
     const left = r.daysLeft === 1 ? "1 day left" : `${r.daysLeft} days left`;
     const orderBy = !r.orderBy ? "Not known" : r.daysLeft < 0 ? `${day(r.orderBy)} (passed)` : r.daysLeft === 0 ? "Today" : `${day(r.orderBy)} (${left})`;
-    const stock = r.stock === "" ? "stock not counted" : `${r.stock} on the shelf (counted ${day(r.countedOn)})`;
-    const coming = r.onOrder ? `, ${r.onOrder} already ordered (expected ${day(r.expectedOn)})` : "";
+    const stock = r.stock === "" ? "stock not counted" : `${r.stock} ${r.unit} on the shelf (counted ${day(r.countedOn)})`;
+    const coming = r.onOrder ? `, ${r.onOrder} ${r.unit} already ordered (expected ${day(r.expectedOn)})` : "";
     const uses = el("tbody", {}, ...r.uses.map((u) => el("tr", {},
       el("td", { textContent: u.order }), el("td", { textContent: u.design }),
       el("td", { className: "num", textContent: u.pieces }), el("td", { className: "num", textContent: `${u.qty} ${r.unit}` }))));
@@ -156,7 +156,8 @@
     options(material, materialOptions(), "Choose a material");
     const row = el("div", { className: "line" }, field("Material", material), field("Quantity", qty), field("Unit", unit),
       field("Extra for waste, %", waste), removeButton("material"));
-    material.addEventListener("change", () => materialUnits(row));
+    // A quantity typed for one material must not carry over to another.
+    material.addEventListener("change", () => { qty.value = waste.value = ""; materialUnits(row); });
     if (line) { material.value = line.materialId; qty.value = line.qty; waste.value = line.waste; }
     materialUnits(row);
     if (line) unit.value = line.unit;

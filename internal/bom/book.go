@@ -6,6 +6,7 @@ import (
 	"slices"
 	"strings"
 	"time"
+	"unicode"
 )
 
 const isoDay = "2006-01-02"
@@ -101,13 +102,27 @@ func checkKeys[T keyed](what string, items []T, nextID int) error {
 		if id < 1 || id >= nextID || ids[id] {
 			return fmt.Errorf("%s %q has a bad id %d", what, name, id)
 		}
-		folded := strings.ToLower(strings.Join(strings.Fields(name), " "))
+		folded := fold(name)
+		if folded == "" {
+			return fmt.Errorf("the %s name %q needs a letter or a number", what, name)
+		}
 		if other, dup := names[folded]; dup {
-			return fmt.Errorf("there is already a %s called %q", what, other)
+			return fmt.Errorf("%q is already on the %s list, and %q would be read as the same one (case, spaces and punctuation are not compared)", other, what, name)
 		}
 		ids[id], names[folded] = true, name
 	}
 	return nil
+}
+
+// fold is a name as a person reads it: "4 mm Wood-Beads" and "4mm wood beads"
+// are one material, so case, spaces and punctuation are left out.
+func fold(name string) string {
+	return strings.Map(func(r rune) rune {
+		if unicode.IsLetter(r) || unicode.IsDigit(r) || unicode.Is(unicode.Mn, r) || unicode.Is(unicode.Mc, r) {
+			return unicode.ToLower(r)
+		}
+		return -1
+	}, name)
 }
 
 // Validate checks the whole book. It runs on every load and after every change,

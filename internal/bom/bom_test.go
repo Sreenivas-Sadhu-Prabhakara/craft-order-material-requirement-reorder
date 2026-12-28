@@ -243,7 +243,7 @@ func TestRefusesWhatItCannotRead(t *testing.T) {
 		"makes zero":   {func(b *Book) { b.Designs[0].Makes = 0 }, "must be from 1"},
 		"same name, other spelling": {func(b *Book) {
 			b.Materials[1].Name = "  cotton   YARN"
-		}, "already a material"},
+		}, "already on the material list"},
 		"count without a day":    {func(b *Book) { b.Materials[0].CountedOn = "" }, "day the stock was counted"},
 		"delivery without a day": {func(b *Book) { b.Materials[0].OnOrder = "5" }, "delivery is expected"},
 		"negative lead":          {func(b *Book) { b.Materials[0].LeadDays = lead(-1) }, "lead time"},
@@ -256,6 +256,32 @@ func TestRefusesWhatItCannotRead(t *testing.T) {
 		if _, err := b.Plan(today); err == nil {
 			t.Errorf("%s: planned anyway", name)
 		}
+	}
+}
+
+// One material typed two ways would split its demand and net each half against
+// its own stock, so the list could say "covered" for both.
+func TestLookAlikeNamesAreRefused(t *testing.T) {
+	for _, c := range []struct{ first, second string }{
+		{"4mm wood beads", "4 mm Wood-Beads"}, {"Silk yarn", "silk.yarn"}, {"Fair, Jan", "fair jan"},
+	} {
+		b := must(t, nil)
+		b.Materials[1].Name = c.first
+		b.Materials = append(b.Materials, Material{ID: 3, Name: c.second, Unit: "pcs"})
+		err := b.Validate()
+		if err == nil || !strings.Contains(err.Error(), "already on the material list") || !strings.Contains(err.Error(), c.first) {
+			t.Errorf("%q beside %q: %v", c.second, c.first, err)
+		}
+	}
+	b := must(t, nil)
+	b.Orders = append(b.Orders, Order{ID: 21, Name: "FAIR!", StartOn: "2027-01-10", Lines: []OrderLine{{10, 1}}})
+	if err := b.Validate(); err == nil || !strings.Contains(err.Error(), "already on the order list") {
+		t.Errorf("an order entered twice would double its demand: %v", err)
+	}
+	b = must(t, nil)
+	b.Materials[1].Name = "--"
+	if err := b.Validate(); err == nil || !strings.Contains(err.Error(), "letter or a number") {
+		t.Errorf("a name with nothing to compare by: %v", err)
 	}
 }
 
